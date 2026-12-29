@@ -5,11 +5,17 @@
 
 import json
 import os
-import requests
 from datetime import datetime
+
+# Phantom App imports
+import phantom.app as phantom
 import pytz
-from dateutil import parser
+import requests
 from bs4 import BeautifulSoup
+from dateutil import parser
+from phantom.action_result import ActionResult
+from phantom.base_connector import BaseConnector
+
 from radar_consts import (
     ALLOW_SELF_SIGNED_CERTS,
     ERR_CODE_MSG,
@@ -18,11 +24,6 @@ from radar_consts import (
     PARSE_ERR_MSG,
     VALID_INTEGER_MSG,
 )
-
-# Phantom App imports
-import phantom.app as phantom
-from phantom.action_result import ActionResult
-from phantom.base_connector import BaseConnector
 
 
 class RetVal(tuple):
@@ -33,7 +34,7 @@ class RetVal(tuple):
 class RadarConnector(BaseConnector):
     def __init__(self):
         # Call the BaseConnectors init first
-        super(RadarConnector, self).__init__()
+        super().__init__()
 
         self._state = None
 
@@ -61,9 +62,7 @@ class RadarConnector(BaseConnector):
         return RetVal(
             action_result.set_status(
                 phantom.APP_ERROR,
-                "Status Code: {}. Empty response, no information in header".format(
-                    response.status_code
-                ),
+                f"Status Code: {response.status_code}. Empty response, no information in header",
             ),
             None,
         )
@@ -109,7 +108,7 @@ class RadarConnector(BaseConnector):
             err = self._get_error_message_from_exception(e)
             return RetVal(
                 action_result.set_status(
-                    phantom.APP_ERROR, "Unable to parse JSON response. {0}".format(err)
+                    phantom.APP_ERROR, f"Unable to parse JSON response. {err}"
                 ),
                 None,
             )
@@ -117,7 +116,7 @@ class RadarConnector(BaseConnector):
         if 200 <= response.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
-        message = "Error from server. {}".format(self._process_response_error_message(response))
+        message = f"Error from server. {self._process_response_error_message(response)}"
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
     def _process_response(self, resp, action_result):
@@ -213,9 +212,9 @@ class RadarConnector(BaseConnector):
 
         try:
             if error_code in ERR_CODE_MSG:
-                error_text = "Error Message: {0}".format(error_msg)
+                error_text = f"Error Message: {error_msg}"
             else:
-                error_text = "Error Code: {0}. Error Message: {1}".format(error_code, error_msg)
+                error_text = f"Error Code: {error_code}. Error Message: {error_msg}"
         except Exception:
             self.debug_print(PARSE_ERR_MSG)
             error_text = PARSE_ERR_MSG
@@ -345,7 +344,7 @@ class RadarConnector(BaseConnector):
             err = self._get_error_message_from_exception(e)
             return action_result.set_status(
                 phantom.APP_ERROR,
-                "Unable to retrive system settings from Phantom appliance. Details: {}".format(err),
+                f"Unable to retrive system settings from Phantom appliance. Details: {err}",
             )
         if not phantom_base_url:
             return action_result.set_status(
@@ -453,7 +452,7 @@ class RadarConnector(BaseConnector):
             err = self._get_error_message_from_exception(e)
             return action_result.set_status(
                 phantom.APP_ERROR,
-                "Error occurred while getting data from API Response. {}".format(err),
+                f"Error occurred while getting data from API Response. {err}",
             )
 
         incident["url"] = data.get("url", "No incident url present in response")
@@ -551,7 +550,7 @@ class RadarConnector(BaseConnector):
                 err = self._get_error_message_from_exception(e)
                 return action_result.set_status(
                     phantom.APP_ERROR,
-                    "Error occurred while getting data from API Response. {}".format(err),
+                    f"Error occurred while getting data from API Response. {err}",
                 )
 
         self.save_progress("Adding data to action result")
@@ -590,8 +589,9 @@ class RadarConnector(BaseConnector):
 
 
 if __name__ == "__main__":
-    import pudb
     import argparse
+
+    import pudb
 
     pudb.set_trace()
 
