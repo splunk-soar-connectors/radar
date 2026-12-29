@@ -83,14 +83,10 @@ class RadarConnector(BaseConnector):
             error_text = "\n".join(split_lines)
         except Exception as ex:
             err = self._get_error_message_from_exception(ex)
-            self.debug_print(
-                f"Action: {self.get_action_identifier()} - Process HTML error: {err}"
-            )
+            self.debug_print(f"Action: {self.get_action_identifier()} - Process HTML error: {err}")
             error_text = "Cannot parse error details"
 
-        message = (
-            f"HTML Response Status Code: {status_code} Data from server: {error_text}\n"
-        )
+        message = f"HTML Response Status Code: {status_code} Data from server: {error_text}\n"
         message = message.replace("{", "{{").replace("}", "}}")
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -121,9 +117,7 @@ class RadarConnector(BaseConnector):
         if 200 <= response.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
-        message = "Error from server. {}".format(
-            self._process_response_error_message(response)
-        )
+        message = "Error from server. {}".format(self._process_response_error_message(response))
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
     def _process_response(self, resp, action_result):
@@ -153,9 +147,7 @@ class RadarConnector(BaseConnector):
 
         # handle remaining error
         return RetVal(
-            action_result.set_status(
-                phantom.APP_ERROR, self._process_response_error_message(resp)
-            ),
+            action_result.set_status(phantom.APP_ERROR, self._process_response_error_message(resp)),
             None,
         )
 
@@ -171,8 +163,7 @@ class RadarConnector(BaseConnector):
             )
         if status_code == 401:
             return (
-                f"{status_message}. Message: Unauthorized. "
-                f"Please double check your Radar API token"
+                f"{status_message}. Message: Unauthorized. Please double check your Radar API token"
             )
 
         try:
@@ -193,11 +184,11 @@ class RadarConnector(BaseConnector):
             )
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            self.debug_print(
-                f"Action: {self.get_action_identifier()} - Error occurred: {err}"
-            )
+            self.debug_print(f"Action: {self.get_action_identifier()} - Error occurred: {err}")
 
-        return f"{status_message}. Response: {error_resp.text.replace('{', '{{').replace('}', '}}')}"
+        return (
+            f"{status_message}. Response: {error_resp.text.replace('{', '{{').replace('}', '}}')}"
+        )
 
     def _get_error_message_from_exception(self, e):
         """This method is used to get appropriate error messages from the exception.
@@ -224,9 +215,7 @@ class RadarConnector(BaseConnector):
             if error_code in ERR_CODE_MSG:
                 error_text = "Error Message: {0}".format(error_msg)
             else:
-                error_text = "Error Code: {0}. Error Message: {1}".format(
-                    error_code, error_msg
-                )
+                error_text = "Error Code: {0}. Error Message: {1}".format(error_code, error_msg)
         except Exception:
             self.debug_print(PARSE_ERR_MSG)
             error_text = PARSE_ERR_MSG
@@ -262,13 +251,9 @@ class RadarConnector(BaseConnector):
             request_func = getattr(requests, method)
         except AttributeError as aex:
             err = self._get_error_message_from_exception(aex)
-            self.debug_print(
-                f"Action: {action} - {method} Request attribute error: {err}"
-            )
+            self.debug_print(f"Action: {action} - {method} Request attribute error: {err}")
             return RetVal(
-                action_result.set_status(
-                    phantom.APP_ERROR, f"Invalid method: {method}"
-                ),
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"),
                 resp_json,
             )
 
@@ -307,22 +292,16 @@ class RadarConnector(BaseConnector):
             try:
                 if not float(parameter).is_integer():
                     self.debug_print(VALID_INTEGER_MSG)
-                    return action_result.set_status(
-                        phantom.APP_ERROR, VALID_INTEGER_MSG
-                    ), None
+                    return action_result.set_status(phantom.APP_ERROR, VALID_INTEGER_MSG), None
 
                 parameter = int(parameter)
             except Exception:
                 self.debug_print(VALID_INTEGER_MSG)
-                return action_result.set_status(
-                    phantom.APP_ERROR, VALID_INTEGER_MSG
-                ), None
+                return action_result.set_status(phantom.APP_ERROR, VALID_INTEGER_MSG), None
 
             if parameter <= 0:
                 self.debug_print(NON_NEGATIVE_INTEGER_MSG)
-                return action_result.set_status(
-                    phantom.APP_ERROR, NON_NEGATIVE_INTEGER_MSG
-                ), None
+                return action_result.set_status(phantom.APP_ERROR, NON_NEGATIVE_INTEGER_MSG), None
 
         return phantom.APP_SUCCESS, parameter
 
@@ -355,9 +334,7 @@ class RadarConnector(BaseConnector):
         # Add an action result object to self (BaseConnector) to represent the action for this param
         action_result = self.add_action_result(ActionResult(dict(param)))
         name = param["name"]
-        description = param.get(
-            "description", "Privacy incident created by Splunk Phantom"
-        )
+        description = param.get("description", "Privacy incident created by Splunk Phantom")
         # use timezone set in asset configuration to set discovered date_time timezone
         discovered = datetime.now(pytz.timezone(self._time_zone))
         # get incident channel information
@@ -368,9 +345,7 @@ class RadarConnector(BaseConnector):
             err = self._get_error_message_from_exception(e)
             return action_result.set_status(
                 phantom.APP_ERROR,
-                "Unable to retrive system settings from Phantom appliance. Details: {}".format(
-                    err
-                ),
+                "Unable to retrive system settings from Phantom appliance. Details: {}".format(err),
             )
         if not phantom_base_url:
             return action_result.set_status(
@@ -434,9 +409,7 @@ class RadarConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         incident_id = param.get("incident_id")
-        result, incident_id = self._validate_incident_id_param(
-            action_result, incident_id
-        )
+        result, incident_id = self._validate_incident_id_param(action_result, incident_id)
         if phantom.is_fail(result):
             return action_result.get_status()
 
@@ -472,9 +445,7 @@ class RadarConnector(BaseConnector):
             )
             incident["updated_by"] = data["updated_by"]
             incident["incident_status"] = data["status"]
-            incident["assignee"] = (
-                f"{data['assignee']['given_name']} {data['assignee']['surname']}"
-            )
+            incident["assignee"] = f"{data['assignee']['given_name']} {data['assignee']['surname']}"
         # return errors for missing fields that should always be present
         except KeyError as ex:
             return self._payload_err(ex, action_result, data)
@@ -502,9 +473,7 @@ class RadarConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         incident_id = param.get("incident_id")
-        result, incident_id = self._validate_incident_id_param(
-            action_result, incident_id
-        )
+        result, incident_id = self._validate_incident_id_param(action_result, incident_id)
         if phantom.is_fail(result):
             return action_result.get_status()
 
@@ -543,9 +512,7 @@ class RadarConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         incident_id = param.get("incident_id")
-        result, incident_id = self._validate_incident_id_param(
-            action_result, incident_id
-        )
+        result, incident_id = self._validate_incident_id_param(action_result, incident_id)
         if phantom.is_fail(result):
             return action_result.get_status()
 
@@ -584,18 +551,14 @@ class RadarConnector(BaseConnector):
                 err = self._get_error_message_from_exception(e)
                 return action_result.set_status(
                     phantom.APP_ERROR,
-                    "Error occurred while getting data from API Response. {}".format(
-                        err
-                    ),
+                    "Error occurred while getting data from API Response. {}".format(err),
                 )
 
         self.save_progress("Adding data to action result")
         for note in notes:
             action_result.add_data(note)
 
-        return action_result.set_status(
-            phantom.APP_SUCCESS, "Successfully fetched notes"
-        )
+        return action_result.set_status(phantom.APP_SUCCESS, "Successfully fetched notes")
 
     def handle_action(self, param):
         ret_val = phantom.APP_SUCCESS
