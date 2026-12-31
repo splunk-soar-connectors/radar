@@ -11,7 +11,7 @@
     "product_version_regex": ".*",
     "publisher": "RADAR, LLC",
     "license": "Copyright (c) 2020-2026 RADAR, LLC",
-    "app_version": "1.0.3",
+    "app_version": "1.1.0",
     "python_version": "3.9, 3.13",
     "pip313_dependencies": {
         "wheel": []
@@ -19,7 +19,7 @@
     "package_name": "phantom_radar",
     "main_module": "radar_connector.py",
     "min_phantom_version": "7.0.0",
-    "utctime_updated": "2026-07-21T10:49:13.620257Z",
+    "utctime_updated": "2026-12-31T23:31:23.575474Z",
     "pip_dependencies": {
         "pypi": [
             {
